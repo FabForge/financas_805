@@ -65,11 +65,10 @@ let tRe=null;const recarregaLogo=()=>{clearTimeout(tRe);tRe=setTimeout(()=>{if(!
 
 async function garanteMeses(){
  if(cmp(hoje,INICIO)<0)return;
- const abertos=[...C.meses].map(s=>{const[a,m]=s.split('-').map(Number);return{a,m}}).sort(cmp);
- let m=abertos.length?prox(abertos[abertos.length-1]):{...INICIO};
- if(cmp(m,INICIO)<0)m={...INICIO};
+ // abre, em ordem, todo mês que falta entre o início do controle e hoje
+ let m={...INICIO};
  const novos=[];
- while(cmp(m,hoje)<=0){await q(sb.rpc('abrir_mes',{p_ano:m.a,p_mes:m.m}));C.meses.add(k(m));novos.push(m);m=prox(m)}
+ while(cmp(m,hoje)<=0){if(!C.meses.has(k(m))){await q(sb.rpc('abrir_mes',{p_ano:m.a,p_mes:m.m}));C.meses.add(k(m));novos.push(m)}m=prox(m)}
  if(novos.length)toast(NOMES[novos[novos.length-1].m-1]+' aberto a partir do cadastro');
 }
 
