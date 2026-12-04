@@ -1,0 +1,97 @@
+/* VOICE everyday money tool for two people at home, used on the phone
+   IDEA a household ledger: a cadastro (molde) that opens each month by itself; the month's income as one bar carved into committed and free
+   PICTURE the month bar on Início: receita split into fixas, cartões, investimento, gastos variáveis and livre, with the free amount huge above it
+   COLOUR white ground, near-black ink, vermilion for money going out, deep green for paid/free; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for figures and titles + Instrument Sans for text
+   LAYOUT one phone column (max 520px) centred on laptop; sticky header with month arrows, bottom tab bar with a big + to lançar; sheets slide up for forms */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#16120f,#f3ede8);--mute:light-dark(#6b625c,#a99f98);--line:light-dark(#e9e4df,#2c2420);--soft:light-dark(#f6f2ee,#1d1613);--red:light-dark(#e8401a,#ff6a45);--green:light-dark(#0f7a4a,#3fc488);--amber:light-dark(#c07a00,#f0b23c);--c1:light-dark(#16120f,#f3ede8);--c2:light-dark(#e8401a,#ff6a45);--c3:light-dark(#8a7f78,#8d817a);--c4:light-dark(#f2a48f,#8f3a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;min-height:100%;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;padding-block:10px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.mes{font:800 24px/1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em;flex:1;white-space:nowrap;text-align:center}
+.nav{border:0;background:var(--soft);color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
+.nav:disabled{opacity:.3;cursor:default}
+.quem{display:flex;background:var(--soft);border-radius:999px;padding:3px;font-size:13px;flex:none}
+.quem button{border:0;background:none;color:var(--mute);padding:6px 9px;border-radius:999px;font:inherit;cursor:pointer;min-height:32px}
+.quem button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h1{font:800 clamp(52px,16vw,76px)/1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:4px 0 0;white-space:nowrap}
+h2{font:800 24px/1.1 "Sofia Sans Condensed",sans-serif;margin:28px 0 10px}
+.lead{color:var(--mute);margin:18px 0 0;font-size:15px}
+.bar{display:flex;height:44px;border-radius:6px;overflow:hidden;margin:16px 0 8px;gap:2px}
+.bar span{display:block;height:100%}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:14px;margin:0;padding:0;list-style:none}
+.leg li{display:flex;align-items:center;gap:8px}
+.leg i{width:10px;height:10px;border-radius:2px;flex:none}
+.leg b{margin-left:auto;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.res div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.res small{display:block;font-size:13px;color:var(--mute)}
+.res b{display:block;font:800 30px/1.1 "Sofia Sans Condensed",sans-serif;white-space:nowrap;margin-top:2px}
+.res span{display:block;font-size:13px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .t{flex:1}
+.row .t small{display:block;color:var(--mute);font-size:13px}
+.row[data-ed]{cursor:pointer}
+.v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dif{color:var(--amber);font-size:12px;font-weight:600}
+.chip{border:0;border-radius:999px;padding:6px 12px;font:600 13px "Instrument Sans";cursor:pointer;min-height:34px;white-space:nowrap}
+.chip.pago{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.chip.pend{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.chip.atr{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.meta{padding:10px 0}
+.meta .top{display:flex;justify-content:space-between;font-size:15px;gap:10px}
+.track{height:10px;background:var(--soft);border-radius:5px;margin-top:6px;position:relative;overflow:hidden}
+.track span{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.alert{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:12px;margin-top:10px;font-size:15px}
+.alert b{color:var(--red)}
+.virada{background:var(--soft);border-radius:14px;padding:20px;margin-top:20px}
+.virada ol{margin:12px 0 0;padding-left:20px}
+.virada li{margin:4px 0}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+nav.tabs button{border:0;background:none;color:var(--mute);font:500 12px "Instrument Sans";padding:8px 0 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+nav.tabs button[aria-current=true]{color:var(--ink);font-weight:600}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs .plus{width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;margin:-18px auto 0;justify-content:center;box-shadow:0 4px 12px color-mix(in srgb,var(--red) 35%,transparent)}
+nav.tabs .plus svg{width:28px;height:28px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .dow{font-size:12px;color:var(--mute);padding:4px 0}
+.cal button{border:0;background:var(--soft);color:var(--ink);border-radius:8px;aspect-ratio:1;font:600 15px "Instrument Sans";cursor:pointer;position:relative;padding:0}
+.cal button.hoje{outline:2px solid var(--ink)}
+.cal button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cal .dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.cal .dots i{width:5px;height:5px;border-radius:50%}
+.sheet{position:fixed;inset:0;z-index:9;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-end;justify-content:center}
+.sheet>form,.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+.sheet h3{font:800 26px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+label.chk input{width:20px;height:20px}
+input,select{width:100%;font:16px "Instrument Sans";padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.big{font:800 40px "Sofia Sans Condensed";padding:6px 12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font:500 14px "Instrument Sans";cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{width:100%;border:0;background:var(--red);color:#fff;font:600 17px "Instrument Sans";padding:14px;border-radius:10px;margin-top:18px;cursor:pointer}
+.ghost{border:1px solid var(--line);background:none;color:var(--ink);font:500 15px "Instrument Sans";padding:10px 14px;border-radius:8px;cursor:pointer}
+.x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;width:40px;height:40px;flex:none}
+.pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.total{font:800 44px/1 "Sofia Sans Condensed";white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:24px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:10;max-width:90vw;text-align:center}
+body{margin:0}
+[hidden]{display:none!important}
+.eu{flex:none;background:var(--soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+.login{max-width:420px;margin:0 auto;padding-top:calc(env(safe-area-inset-top,0px) + 12vh);padding-bottom:40px}
+.logo{width:72px;height:72px;border-radius:18px;background:var(--red);color:#fff;font:800 34px/72px "Sofia Sans Condensed",sans-serif;text-align:center}
+.lt{font-size:44px;white-space:normal;margin:18px 0 8px}
+.erro{color:var(--red);font-size:14px;margin:10px 0 0}
+.carregando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);background:var(--bg);z-index:20}
+.aviso{background:color-mix(in srgb,var(--amber) 14%,transparent);border-radius:10px;padding:12px;margin-top:14px;font-size:15px}
+.del{color:var(--red)!important;border-color:color-mix(in srgb,var(--red) 40%,transparent)!important}
+.go:disabled{opacity:.6}
