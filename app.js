@@ -6,7 +6,7 @@ const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:tr
 
 const NOMES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const GRUPOS=['Reserva','Renda fixa','Ações','Cripto','Outros'];
-const INICIO={a:2027,m:1};
+const INICIO={a:2026,m:12};
 const $=id=>document.getElementById(id);
 const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const brl2=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
