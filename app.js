@@ -124,7 +124,8 @@ function listaConta(arr){
 }
 function contas(){
  return `${resumo()}<p class="lead" style="margin-top:14px">Toque no status para marcar como pago. Toque na conta para corrigir o valor deste mês.</p>
- <h2>Receitas</h2>${D.rec.map(r=>`<div class="row" data-rec="${r.id}" style="cursor:pointer"><div class="t">${esc(r.descricao)}${difTag(r)?`<small>${difTag(r)}</small>`:''}</div><span class="v">${brl2(r.valor)}</span></div>`).join('')}
+ <div class="pt" style="margin-top:28px"><h2 style="margin:0">Receitas</h2><button class="ghost" data-novarec>+ Receita</button></div>
+ ${D.rec.map(r=>`<div class="row" data-rec="${r.id}" style="cursor:pointer"><div class="t">${esc(r.descricao)}${avulsa(r)?'<small>só neste mês</small>':difTag(r)?`<small>${difTag(r)}</small>`:''}</div><span class="v">${brl2(r.valor)}</span></div>`).join('')}
  <div class="pt" style="padding-top:10px"><span>Total</span><span class="v">${brl2(sumv(D.rec))}</span></div>
  <h2>Contas fixas</h2>${listaConta(D.fixas)}
  <h2>Cartões de crédito</h2>${listaConta(D.cartoes)}
@@ -231,13 +232,20 @@ function formConta(x){
  const f=$('fe');f.onsubmit=e=>{e.preventDefault();
   salvar(f,()=>q(sb.from('mes_contas').update({valor:num($('ev').value),dia:+$('edia').value||null,pago,pago_em:pago?(x.pago_em||new Date().toISOString()):null,pago_por:pago?(x.pago_por||eu):null}).eq('id',x.id)),x.descricao+' atualizado')};
 }
+const avulsa=x=>!C.rec.some(r=>r.descricao===x.descricao);
 function formReceita(x){
- openSheet(`<form id="fr">${head(esc(x.descricao))}
- <label for="rv">Valor em ${nomeMes(cur)}</label><input id="rv" class="big" inputmode="decimal" value="${fmtIn(x.valor)}" required>
- <p style="font-size:14px;color:var(--mute);margin:6px 0 0">Previsto no cadastro: ${brl2(x.previsto)}</p>
- <button class="go">Salvar só neste mês</button></form>`);
- $('rv').select();
- const f=$('fr');f.onsubmit=e=>{e.preventDefault();salvar(f,()=>q(sb.from('mes_receitas').update({valor:num($('rv').value)}).eq('id',x.id)),'Receita atualizada')};
+ const nova=!x,av=nova||avulsa(x);
+ openSheet(`<form id="fr">${head(nova?'Nova receita do mês':esc(x.descricao))}
+ <label for="rv">Valor em ${nomeMes(cur)}</label><input id="rv" class="big" inputmode="decimal" placeholder="0,00" value="${nova?'':fmtIn(x.valor)}" required>
+ ${av?`<label for="rd">Descrição</label><input id="rd" required placeholder="Ex.: Venda, reembolso, 13º" value="${nova?'':esc(x.descricao)}">
+ <p style="font-size:14px;color:var(--mute);margin:8px 0 0">Entra só em ${nomeMes(cur)}. Para uma receita de todo mês, use Mais → Cadastro → Receitas.</p>`:`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">Previsto no cadastro: ${brl2(x.previsto)}</p>`}
+ <button class="go">${nova?'Adicionar receita':'Salvar só neste mês'}</button>${nova?'':'<button type="button" class="ghost del" id="rdel" style="width:100%;margin-top:8px">Excluir deste mês</button>'}</form>`);
+ $('rv').focus();
+ const f=$('fr');
+ if(!nova)$('rdel').onclick=()=>{if($('rdel').dataset.ok){salvar(f,()=>q(sb.from('mes_receitas').delete().eq('id',x.id)),'Receita excluída')}else{$('rdel').dataset.ok=1;$('rdel').textContent='Toque de novo para confirmar'}};
+ f.onsubmit=e=>{e.preventDefault();const v=num($('rv').value);
+  if(nova){if(!(v>0))return;salvar(f,()=>q(sb.from('mes_receitas').insert({ano:cur.a,mes:cur.m,descricao:$('rd').value.trim(),valor:v,previsto:0})),'Receita adicionada')}
+  else salvar(f,()=>q(sb.from('mes_receitas').update(av?{valor:v,descricao:$('rd').value.trim()}:{valor:v}).eq('id',x.id)),'Receita atualizada')};
 }
 function formLembrete(){
  let rep='nao';
@@ -349,6 +357,7 @@ view.onclick=async e=>{
  const st=t.closest('[data-st]');if(st){const x=[...D.fixas,...D.cartoes].find(i=>i.id===+st.dataset.st);const pago=!x.pago;x.pago=pago;render();
   await q(sb.from('mes_contas').update({pago,pago_em:pago?new Date().toISOString():null,pago_por:pago?eu:null}).eq('id',x.id));if(pago)toast(x.descricao+' marcada como paga');return}
  const ed=t.closest('[data-ed]');if(ed){formConta([...D.fixas,...D.cartoes].find(i=>i.id===+ed.dataset.ed));return}
+ if(t.closest('[data-novarec]')){formReceita(null);return}
  const rc=t.closest('[data-rec]');if(rc){formReceita(D.rec.find(i=>i.id===+rc.dataset.rec));return}
  const gs=t.closest('[data-gasto]');if(gs){formGasto(D.gastos.find(i=>i.id===+gs.dataset.gasto));return}
  const ap=t.closest('[data-ap]');if(ap){formAporteEd(D.aportes.find(i=>i.id===+ap.dataset.ap));return}
